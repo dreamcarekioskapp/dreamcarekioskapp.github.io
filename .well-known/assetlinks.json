@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "il.co.dreamcare.kiosk",
+        "sha256_cert_fingerprints": ["0E:B9:A1:29:6E:D2:7E:10:99:B5:78:F3:91:06:46:A0:88:05:F4:AB:35:98:30:0E:AC:04:BB:2B:BB:4F:2A:AF"]
+      }
+    }]
