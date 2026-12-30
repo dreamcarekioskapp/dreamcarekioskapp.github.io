@@ -1,6 +1,6 @@
 // Dream Care app: keeps the app's own files on the phone so it opens fast.
 // The Kiosk screens and all data always come fresh from the server.
-const CACHE = 'dc-app-v1';
+const CACHE = 'dc-app-v2';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png'];
 
 self.addEventListener('install', e => {
