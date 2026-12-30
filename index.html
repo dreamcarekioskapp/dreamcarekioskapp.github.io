@@ -79,17 +79,19 @@ function fail(text) {
 if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
 
 (function boot() {
+  // open at once from the copy saved on the phone; download the newest screens in the background for next time
+  var saved = null; try { saved = localStorage.getItem('dcAppHtml'); } catch (e) {}
+  var shown = false;
+  if (saved) { shown = true; show(saved); }
   fetch(DC_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: 'appHtml', args: [] }) })
     .then(function (r) { return r.json(); })
     .then(function (j) {
       if (!j.ok || !j.data) throw new Error(j.error || 'empty');
       try { localStorage.setItem('dcAppHtml', j.data); } catch (e) {}
-      show(j.data);
+      if (!shown) { shown = true; show(j.data); }
     })
     .catch(function () {
-      var saved = null; try { saved = localStorage.getItem('dcAppHtml'); } catch (e) {}
-      if (saved && navigator.onLine) { show(saved); return; }
-      fail(navigator.onLine ? 'The Kiosk could not be reached. Please try again in a moment.' : 'No internet connection. Connect to Wi-Fi or mobile data and try again.');
+      if (!shown) fail(navigator.onLine ? 'The Kiosk could not be reached. Please try again in a moment.' : 'No internet connection. Connect to Wi-Fi or mobile data and try again.');
     });
 })();
 </script>
