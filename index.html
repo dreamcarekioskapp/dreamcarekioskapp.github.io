@@ -7,11 +7,11 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon.png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<meta name="theme-color" content="#13425B">
+<meta name="theme-color" content="#13425B"><style>html,body{min-height:100%}</style>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Dream Care">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
   html,body{margin:0;height:100%;font-family:Roboto,Arial,sans-serif}
   #boot{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
@@ -61,8 +61,8 @@ var DC_SHIM = '(' + function (API) {
 var HEAD_EXTRA =
   '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">' +
   '<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="icon-180.png">' +
-  '<meta name="theme-color" content="#13425B"><meta name="apple-mobile-web-app-capable" content="yes">' +
-  '<meta name="apple-mobile-web-app-title" content="Dream Care"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">' +
+  '<meta name="theme-color" content="#13425B"><style>html,body{min-height:100%}</style><meta name="apple-mobile-web-app-capable" content="yes">' +
+  '<meta name="apple-mobile-web-app-title" content="Dream Care"><meta name="apple-mobile-web-app-status-bar-style" content="default">' +
   '<script>' + DC_SHIM + '<\/script>';
 
 function show(html) {
