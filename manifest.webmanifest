@@ -1,0 +1,18 @@
+{
+  "name": "Dream Care Kiosk",
+  "short_name": "Dream Care",
+  "description": "Dream Care Nursing stockroom: take equipment, borrow and return devices.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#13425B",
+  "theme_color": "#13425B",
+  "lang": "en",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

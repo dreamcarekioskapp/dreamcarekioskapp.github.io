@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dream Care Kiosk</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#13425B">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dream Care">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+  html,body{margin:0;height:100%;font-family:Roboto,Arial,sans-serif}
+  #boot{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+        background:linear-gradient(150deg,#13425B 0%,#175062 55%,#317F58 100%);color:#fff;text-align:center;padding:24px;box-sizing:border-box}
+  #boot img{width:120px;height:120px;border-radius:50%;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+  #boot .t{font-size:22px;font-weight:700}
+  #boot .m{font-size:15px;opacity:.9;min-height:20px;max-width:320px}
+  #boot .sp{width:34px;height:34px;border:4px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:r 1s linear infinite}
+  #boot button{display:none;border:0;border-radius:10px;padding:12px 26px;font-size:16px;font-weight:700;background:#fff;color:#13425B}
+  @keyframes r{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div id="boot">
+  <img src="icon-192.png" alt="">
+  <div class="t">Dream Care Kiosk</div>
+  <div class="sp" id="spin"></div>
+  <div class="m" id="msg">Loading&hellip;</div>
+  <button id="retry" onclick="location.reload()">Try again</button>
+</div>
+<script>
+/* Dream Care phone app.
+   The screens come from the Kiosk itself (Google Apps Script), so every Kiosk update shows up here too.
+   All actions go to the Kiosk's staff-only API and still need the person's name + PIN login. */
+var DC_API = 'https://script.google.com/macros/s/AKfycbwTPYlmL2ZZudl1MzVxTpa29ExVtnsNGR7wB4emGbUV2jiOQU_tPC_irF1YS4G9EnH2VA/exec';
+
+// lets the Kiosk's code ("google.script.run") talk to the API from the phone
+var DC_SHIM = '(' + function (API) {
+  function mk(ok, bad) {
+    return new Proxy({}, { get: function (_, name) {
+      if (name === 'withSuccessHandler') return function (fn) { return mk(fn, bad); };
+      if (name === 'withFailureHandler') return function (fn) { return mk(ok, fn); };
+      if (name === 'withUserObject') return function () { return mk(ok, bad); };
+      return function () {
+        var args = Array.prototype.slice.call(arguments);
+        fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: name, args: args }) })
+          .then(function (r) { return r.json(); })
+          .then(function (j) { if (j.ok) { if (ok) ok(j.data); } else if (bad) bad(new Error(j.error || 'Something went wrong.')); })
+          .catch(function () { if (bad) bad(new Error('No internet connection. Check the connection and try again.')); });
+      };
+    } });
+  }
+  window.DC_APP = true;
+  window.google = { script: { run: mk(null, null), host: { close: function () {} } } };
+}.toString() + ')(' + JSON.stringify(DC_API) + ');';
+
+var HEAD_EXTRA =
+  '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">' +
+  '<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="icon-180.png">' +
+  '<meta name="theme-color" content="#13425B"><meta name="apple-mobile-web-app-capable" content="yes">' +
+  '<meta name="apple-mobile-web-app-title" content="Dream Care"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">' +
+  '<script>' + DC_SHIM + '<\/script>';
+
+function show(html) {
+  html = html.replace(/<head>/i, '<head>' + HEAD_EXTRA).replace(/<base[^>]*>/i, '');
+  document.open(); document.write(html); document.close();
+}
+
+function fail(text) {
+  document.getElementById('spin').style.display = 'none';
+  document.getElementById('msg').textContent = text;
+  document.getElementById('retry').style.display = 'inline-block';
+}
+
+if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
+
+(function boot() {
+  fetch(DC_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: 'appHtml', args: [] }) })
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      if (!j.ok || !j.data) throw new Error(j.error || 'empty');
+      try { localStorage.setItem('dcAppHtml', j.data); } catch (e) {}
+      show(j.data);
+    })
+    .catch(function () {
+      var saved = null; try { saved = localStorage.getItem('dcAppHtml'); } catch (e) {}
+      if (saved && navigator.onLine) { show(saved); return; }
+      fail(navigator.onLine ? 'The Kiosk could not be reached. Please try again in a moment.' : 'No internet connection. Connect to Wi-Fi or mobile data and try again.');
+    });
+})();
+</script>
+</body>
+</html>
